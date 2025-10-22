@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Security Sorter</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* --- Core Page Constraint --- */
+        /* This forces the entire page to be exactly 300px tall and prevents scrolling */
+        html, body {
+            height: 300px;
+            width: 100%;
+            overflow: hidden;
+            /* Use a dark background for the "outside" area if any sliver shows */
+            background-color: #111827; 
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom shake animation for incorrect drops */
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          10%, 30%, 50%, 70%, 90% { transform: translateX(-6px); }
+          20%, 40%, 60%, 80% { transform: translateX(6px); }
+        }
+        
+        .shake {
+          animation: shake 0.4s ease-in-out;
+        }
+
+        /* Custom scrollbar for the "Solutions" list (if it overflows) */
+        .solutions-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        .solutions-list::-webkit-scrollbar-track {
+            background: #4b5563; /* gray-600 */
+            border-radius: 10px;
+        }
+        .solutions-list::-webkit-scrollbar-thumb {
+            background: #9ca3af; /* gray-400 */
+            border-radius: 10px;
+        }
+        .solutions-list::-webkit-scrollbar-thumb:hover {
+            background: #d1d5db; /* gray-300 */
+        }
+    </style>
+    <!-- Load Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-900">
+
+    <!-- 
+      Main App Container 
+      Constrained to full-width and exactly 300px high.
+    -->
+    <div id="app" class="w-full h-[300px] bg-gray-800 text-white p-4 flex space-x-4 overflow-hidden box-border">
+        
+        <!-- 1. Solutions Column (Draggable Items) -->
+        <div class="flex-1 h-full flex flex-col p-3 bg-gray-700 rounded-lg shadow-inner">
+            <h2 class="text-lg font-bold mb-3 text-center text-blue-300">Drag Solutions</h2>
+            <!-- Scrollable list for all solutions -->
+            <div class="flex-1 space-y-2 overflow-y-auto solutions-list pr-1">
+                
+                <!-- Draggable Items -->
+                <!-- Added 'title' attribute for hover tooltips -->
+                <div id="item-1" draggable="true" data-category="less-effective" class="px-2 py-1.5 text-sm bg-white text-gray-900 rounded-md shadow border-2 border-gray-300 cursor-grab transform transition-all duration-150 hover:scale-105 hover:shadow-lg flex justify-between items-center" title="Physically copies network traffic from one port to another.">
+                    <span>Network Taps / SPAN</span>
+                    <span class="icon-spot w-5 h-5"></span>
+                </div>
+                <div id="item-2" draggable="true" data-category="effective" class="px-2 py-1.5 text-sm bg-white text-gray-900 rounded-md shadow border-2 border-gray-300 cursor-grab transform transition-all duration-150 hover:scale-105 hover:shadow-lg flex justify-between items-center" title="Identity and Access Management. Controls user permissions.">
+                    <span>IAM (Identity)</span>
+                    <span class="icon-spot w-5 h-5"></span>
+                </div>
+                <div id="item-3" draggable="true" data-category="less-effective" class="px-2 py-1.5 text-sm bg-white text-gray-900 rounded-md shadow border-2 border-gray-300 cursor-grab transform transition-all duration-150 hover:scale-105 hover:shadow-lg flex justify-between items-center" title="A hardware appliance that inspects network traffic for threats.">
+                    <span>Physical NIDS/NIPS</span>
+                    <span class="icon-spot w-5 h-5"></span>
+                </div>
+                <div id="item-4" draggable="true" data-category="effective" class="px-2 py-1.5 text-sm bg-white text-gray-900 rounded-md shadow border-2 border-gray-300 cursor-grab transform transition-all duration-150 hover:scale-105 hover:shadow-lg flex justify-between items-center" title="Reviewing logs of API calls to see who did what, and when.">
+                    <span>API Log Analysis</span>
+                    <span class="icon-spot w-5 h-5"></span>
+                </div>
+                <div id="item-5" draggable="true" data-category="less-effective" class="px-2 py-1.5 text-sm bg-white text-gray-900 rounded-md shadow border-2 border-gray-300 cursor-grab transform transition-all duration-1D-150 hover:scale-105 hover:shadow-lg flex justify-between items-center" title="Recording and saving all data packets passing through a network.">
+                    <span>Full Packet Capture</span>
+                    <span class="icon-spot w-5 h-5"></span>
+                </div>
+                 <div id="item-6" draggable="true" data-category="effective" class="px-2 py-1.5 text-sm bg-white text-gray-900 rounded-md shadow border-2 border-gray-300 cursor-grab transform transition-all duration-150 hover:scale-105 hover:shadow-lg flex justify-between items-center" title="Captures information about IP traffic going to/from network interfaces.">
+                    <span>VPC Flow Logs</span>
+                    <span class="icon-spot w-5 h-5"></span>
+                </div>
+                <div id="item-7" draggable="true" data-category="less-effective" class="px-2 py-1.5 text-sm bg-white text-gray-900 rounded-md shadow border-2 border-gray-300 cursor-grab transform transition-all duration-150 hover:scale-105 hover:shadow-lg flex justify-between items-center" title="A network that is physically isolated from unsecured networks.">
+                    <span>Air-Gapped Networks</span>
+                    <span class="icon-spot w-5 h-5"></span>
+                </div>
+                <div id="item-8" draggable="true" data-category="effective" class="px-2 py-1.5 text-sm bg-white text-gray-900 rounded-md shadow border-2 border-gray-300 cursor-grab transform transition-all duration-150 hover:scale-105 hover:shadow-lg flex justify-between items-center" title="A software-based firewall that filters traffic (e.g., Security Groups).">
+                    <span>Cloud Firewalls</span>
+                    <span class="icon-spot w-5 h-5"></span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 2. Effective Column (Drop Zone) -->
+        <div class="flex-1 h-full flex flex-col p-3 bg-gray-700 rounded-lg shadow-inner">
+            <h2 class="text-lg font-bold mb-3 text-center text-green-300">Effective in Cloud</h2>
+            <!-- Drop Zone -->
+            <div id="effective-zone" data-zone="effective" class="drop-zone flex-1 h-full bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-500 p-2 space-y-2 overflow-y-auto transition-colors duration-200">
+                <!-- Dropped items will appear here -->
+            </div>
+        </div>
+
+        <!-- 3. Less Effective Column (Drop Zone) -->
+        <div class="flex-1 h-full flex flex-col p-3 bg-gray-700 rounded-lg shadow-inner">
+            <h2 class="text-lg font-bold mb-3 text-center text-red-300">Less Effective in Cloud</h2>
+            <!-- Drop Zone -->
+            <div id="less-effective-zone" data-zone="less-effective" class="drop-zone flex-1 h-full bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-500 p-2 space-y-2 overflow-y-auto transition-colors duration-200">
+                <!-- Dropped items will appear here -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Removed the separate message popup -->
+    
+    <!-- Results Message (replaces Win Message) -->
+    <div id="results-popup" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50">
+        <div class="bg-white text-gray-900 p-8 rounded-lg shadow-2xl text-center">
+            <h2 class="text-3xl font-bold text-blue-600 mb-4">Activity Complete!</h2>
+            <p class="text-lg">Your score: <span id="score" class="font-bold">0</span> / <span id="total-items" class="font-bold">8</span></p>
+            <button id="reset-button" class="mt-6 bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition-transform transform hover:scale-105">
+                Try Again
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- SVG Icons ---
+        const tickIcon = `<svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+        const crossIcon = `<svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+
+        let draggableItems = document.querySelectorAll('[draggable="true"]');
+        const dropZones = document.querySelectorAll('.drop-zone');
+        const resultsPopup = document.getElementById('results-popup');
+        const resetButton = document.getElementById('reset-button');
+        const solutionsList = document.querySelector('.solutions-list');
+        const scoreEl = document.getElementById('score');
+        const totalEl = document.getElementById('total-items');
+        
+        let correctDrops = 0;
+        let totalDropped = 0;
+        let totalItems = draggableItems.length;
+
+        // Store original state to reset
+        const originalItems = [];
+        draggableItems.forEach(item => {
+            originalItems.push({
+                id: item.id,
+                html: item.outerHTML
+            });
+        });
+
+        function setupListeners() {
+            // Update the draggableItems list each time we set up
+            draggableItems = document.querySelectorAll('[draggable="true"]');
+            totalItems = draggableItems.length; // Update total items count
+            totalEl.textContent = totalItems; // Update total in popup
+
+            draggableItems.forEach(item => {
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragend', handleDragEnd);
+            });
+
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('dragleave', handleDragLeave);
+                zone.addEventListener('drop', handleDrop);
+            });
+        }
+        
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.id);
+            e.dataTransfer.setData('data-category', e.target.dataset.category);
+            e.target.classList.add('opacity-40', 'shadow-none');
+            e.target.classList.remove('hover:scale-105');
+        }
+
+        function handleDragEnd(e) {
+            // This fires after the drop, successful or not
+            e.target.classList.remove('opacity-4D', 'shadow-none');
+            // If it wasn't a successful drop, it's still draggable
+            if (e.target.draggable) {
+                 e.target.classList.add('hover:scale-105');
+            }
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault(); // Necessary to allow dropping
+            const zone = e.currentTarget;
+            if (zone.dataset.zone === 'effective') {
+                zone.classList.add('bg-green-900/50', 'border-green-400');
+            } else {
+                zone.classList.add('bg-red-900/50', 'border-red-400');
+            }
+        }
+
+        function handleDragLeave(e) {
+            const zone = e.currentTarget;
+            zone.classList.remove('bg-green-900/50', 'border-green-400', 'bg-red-900/50', 'border-red-400');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const zone = e.currentTarget;
+            handleDragLeave(e); // Clean up visual state
+
+            const id = e.dataTransfer.getData('text/plain');
+            const item = document.getElementById(id);
+            const iconSpot = item.querySelector('.icon-spot');
+            const itemCategory = e.dataTransfer.getData('data-category');
+            const zoneCategory = zone.dataset.zone;
+
+            // --- Item is dropped, regardless of correctness ---
+            zone.appendChild(item);
+            item.draggable = false; // Item is now placed
+            item.classList.remove('bg-white', 'text-gray-900', 'border-gray-300', 'cursor-grab', 'hover:scale-105');
+            item.classList.add('cursor-not-allowed');
+            item.removeAttribute('title'); // Remove tooltip after drop
+            totalDropped++;
+
+            if (itemCategory === zoneCategory) {
+                // --- CORRECT DROP ---
+                item.classList.add('bg-green-200', 'text-green-900', 'border-green-500');
+                if (iconSpot) {
+                    iconSpot.innerHTML = tickIcon;
+                }
+                correctDrops++;
+
+            } else {
+                // --- INCORRECT DROP ---
+                item.classList.add('bg-red-200', 'text-red-900', 'border-red-500');
+                if (iconSpot) {
+                    iconSpot.innerHTML = crossIcon;
+                }
+                // No shake, no message, just place it
+            }
+            
+            checkCompletion();
+        }
+
+        function checkCompletion() {
+            if (totalDropped === totalItems) {
+                scoreEl.textContent = correctDrops;
+                resultsPopup.classList.remove('hidden');
+            }
+        }
+        
+        function resetGame() {
+            resultsPopup.classList.add('hidden');
+            solutionsList.innerHTML = ''; // Clear the solutions list
+            
+            // Clear drop zones
+            dropZones.forEach(zone => zone.innerHTML = '');
+            
+            // Re-create and append original items
+            originalItems.forEach(itemInfo => {
+                solutionsList.insertAdjacentHTML('beforeend', itemInfo.html);
+            });
+            
+            // Reset counters and re-attach all listeners
+            correctDrops = 0;
+            totalDropped = 0;
+            setupListeners();
+        }
+
+        // Initial setup
+        setupListeners();
+        
+        // Reset button listener
+        resetButton.addEventListener('click', resetGame);
+    </script>
+</body>
+</html>
+
+
